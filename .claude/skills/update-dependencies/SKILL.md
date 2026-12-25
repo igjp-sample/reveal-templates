@@ -1,6 +1,6 @@
 ---
 name: update-dependencies
-description: Update the versions used by a Reveal template in this repository, both the Reveal SDK and everything else (TypeScript, Vite, Express, tsx, type packages, and so on), then verify the template and commit. Use when the user asks to upgrade Reveal to a new version, to update all packages, or to refresh dependencies. Triggers on prompts like "Reveal を 2.x に上げて", "パッケージを最新にして", "バージョンを全部更新して", "update the dependencies".
+description: Update the versions used by a Reveal template in this repository, both the Reveal SDK and everything else (TypeScript, Vite, Express, tsx, type packages, NuGet packages, and so on), then verify the template and commit. Use when the user asks to upgrade Reveal to a new version, to update all packages, or to refresh dependencies. Triggers on prompts like "Reveal を 2.x に上げて", "パッケージを最新にして", "バージョンを全部更新して", "update the dependencies".
 ---
 
 # Update the dependencies of a template
@@ -12,7 +12,11 @@ Do the work in two stages, and make one commit for each stage. If something brea
 
 If the user asks for only one of them, do only that stage.
 
-Read `AGENTS.md` first. It explains the build output and lists the files that hold the same version. Run the commands below in the template folder (for example `nodejs/vanilla`), not at the repository root.
+If the user does not name a template, update all of them. Work on one template at a time, and make separate commits for each. All templates should end up with the same Reveal version.
+
+Read `AGENTS.md` first. It explains the build output and lists the files that hold the same version.
+
+The steps below are for `nodejs/vanilla`. Run them in that folder, not at the repository root. For `aspnetcore/vanilla`, replace "Before you start", the two stages, and "Verify" with the steps in "The ASP.NET Core template". "Tag" and "Report" are the same.
 
 ## Before you start
 
@@ -64,7 +68,7 @@ A successful build is not enough, because `npm run build` does not start the app
 
    `BROWSER=none` stops Vite from opening a browser window. In PowerShell, set the variables with `$env:BROWSER` and `$env:PORT`.
 4. **Dashboard.** Open `http://localhost:5173/` and `http://localhost:3100/` in a real browser (Playwright). On both pages, the Manufacturing dashboard must show its charts, and the console must have no errors. Take a screenshot and look at it.
-5. **Export, on port 5173.** Open the "More Options" menu, choose "Export", then "Excel", and then "Export Excel". The file must download. This checks that the Vite proxy still covers the Reveal endpoints. If it fails only here and not on port 3100, check the proxy pattern in `client/vite.config.ts`.
+5. **Export, on port 5173.** Open the "More Options" menu, choose "Export", then "Excel", and then "Export Excel". The file must download. Do the same with "PDF". It uses another endpoint (`/tools`), and its button can take several seconds to appear. This checks that the Vite proxy still covers the Reveal endpoints. If it fails only here and not on port 3100, check the proxy pattern in `client/vite.config.ts`.
 6. **Hot reload.** Do this while `npm run dev` is running.
    - Add a temporary line to `client/src/client.ts`, such as `document.title = "check";`. The page must reload by itself and show the change.
    - Add a temporary `console.info` line to `server/src/server.ts`. The server must restart by itself and print the line.
@@ -72,11 +76,69 @@ A successful build is not enough, because `npm run build` does not start the app
    - Remove both lines, and check with `git status` that the two files are unchanged.
 7. **Clean up.** Stop the processes that you started, and delete the files that the browser tool left in the repository (such as `.playwright-mcp`).
 
+## The ASP.NET Core template
+
+Run the commands in `aspnetcore/vanilla`.
+
+### Before you start
+
+- Check that `git status` is clean, and that ports 5250, 5251, and 5300 are free.
+- Run `npm ci` in `client`.
+
+### Stage 1. Reveal SDK
+
+1. Find the latest stable version. `reveal-sdk` and `Reveal.Sdk.AspNetCore` must have the same version.
+
+   ```bash
+   npm view reveal-sdk version
+   dotnet package search Reveal.Sdk.AspNetCore --exact-match --source https://api.nuget.org/v3/index.json
+   ```
+
+2. Write the exact version in both files.
+   - `client/package.json` (`reveal-sdk`)
+   - `server/RevealServer.csproj` (`Reveal.Sdk.AspNetCore`)
+3. Run `npm install` in `client` to update `package-lock.json`.
+4. Add an entry to `RELEASE-NOTES.txt`, in the same way as for `nodejs/vanilla`.
+5. Do everything in "Verify" below, except the hot reload check.
+6. Commit, for example `Upgrade the Reveal version to 2.3.2 (ASP.NET Core/Vanilla)`.
+
+### Stage 2. All other packages
+
+1. In `client`, update the npm packages in the same way as for `nodejs/vanilla`. Use the same versions of `typescript` and `vite` as `nodejs/vanilla/client`.
+2. In `server`, run `dotnet package list --outdated`, and update `RevealServer.csproj` if it lists anything. At the time of writing, the Reveal SDK is the only NuGet package there.
+3. Run `npm audit` in `client`, and `dotnet package list --vulnerable --include-transitive` in `server`.
+4. Do everything in "Verify" below.
+5. Commit, for example `Update the npm packages (ASP.NET Core/Vanilla)`.
+
+Do not change the .NET version (`TargetFramework`) unless the user asks for it. If you change it, also update the .NET version and the `bin/Release/net11.0` paths in `README.md` and `AGENTS.md`.
+
+### Verify
+
+1. **Clean install.** Delete `client/node_modules`, `server/bin`, and `server/obj`. The next step must install the npm packages by itself.
+2. **Build.** Run `dotnet publish` in `server`. There must be no warnings from `dotnet`. A Vite message about the chunk size is normal.
+3. **Start both apps in the background.** They can run at the same time.
+
+   ```bash
+   # In server. Vite on 5251, ASP.NET Core on 5250
+   BROWSER=none dotnet watch --non-interactive
+
+   # In server/bin/Release/net11.0/publish. The app must start from this folder
+   ASPNETCORE_URLS=http://localhost:5300 dotnet RevealServer.dll
+   ```
+
+4. **Dashboard.** Check `http://localhost:5251/` and `http://localhost:5300/` in the same way as for `nodejs/vanilla`.
+5. **Export, on port 5251.** Export to Excel and to PDF, in the same way as for `nodejs/vanilla`.
+6. **Hot reload.** Do this while `dotnet watch` is running.
+   - Add a temporary line to `client/src/client.ts`. The page must reload by itself and show the change.
+   - Add a temporary `Console.WriteLine` line before `app.Run();` in `server/Program.cs`. The server must restart by itself and print the line, and the page must show the dashboard again.
+   - Remove both lines, and check that the two files are unchanged.
+7. **Clean up.** Stop the processes that you started. Ports 5250 and 5251 must be free again. If Vite is still running, check `server/ViteDevServer.cs`. Delete the files that the browser tool left.
+
 ## Tag
 
 Create and push a tag only when the user asks for it.
 
-- The name is `<template path>/<Reveal SDK version>`, for example `nodejs/vanilla/2.3.2`. There is no `v` prefix. Run `git tag` to see the existing ones.
+- The name is `<template path>/<Reveal SDK version>`, for example `nodejs/vanilla/2.3.2` or `aspnetcore/vanilla/2.3.2`. There is no `v` prefix. Run `git tag` to see the existing ones.
 - Put it on the last commit of the update, after both stages are done and verified.
 - If the tag already exists (for example, only the other packages were updated), do not move it. Ask the user what to do.
 - Push the branch and the tag together.
@@ -93,7 +155,7 @@ Tell the user these things.
 - The old and new version of each package, with major updates marked
 - What you verified, and anything that you could not verify
 - Packages that you did not update, and the reason
-- The `npm audit` warnings that remain
+- The `npm audit` and NuGet vulnerability warnings that remain
 
 Do not push unless the user asks for it.
 

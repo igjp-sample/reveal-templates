@@ -1,5 +1,6 @@
-# These pull requests are only a notice. Do not merge them as they are,
-# because Dependabot does not update server/package.deploy.json.
+# These pull requests are only a notice. Do not merge them as they are.
+# Dependabot does not update server/package.deploy.json of nodejs/vanilla, and in
+# aspnetcore/vanilla it updates the npm and NuGet packages of Reveal separately.
 # Use the update-dependencies skill instead.
 version: 2
 updates:
@@ -16,3 +17,20 @@ updates:
           - "*"
         exclude-patterns:
           - "reveal-sdk*"
+  - package-ecosystem: "npm"
+    directory: "/aspnetcore/vanilla/client"
+    schedule:
+      interval: "monthly"
+    groups:
+      reveal-sdk:
+        patterns:
+          - "reveal-sdk*"
+      other-packages:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "reveal-sdk*"
+  - package-ecosystem: "nuget"
+    directory: "/aspnetcore/vanilla/server"
+    schedule:
+      interval: "monthly"
