@@ -37,7 +37,7 @@ If the server fails with `RevealEnginePrg.exe ENOENT`, npm install scripts were 
 - **Client** (`client/src/client.ts`) uses `reveal-sdk` to load a dashboard by name and show it in a `RevealView`.
 - **Server** (`server/src/server.ts`) mounts the `reveal-sdk-node` middleware at `/`. The dashboard name matches a file in `server/dashboards` (`Manufacturing` is `Manufacturing.rdash`). A `local:/Samples.xlsx` URI in the client points to a file in `server/data`.
 
-In development, the browser talks to the Vite server, and Vite sends Reveal requests to port 3000. The proxy pattern in `client/vite.config.ts` must match every Reveal endpoint, and it is case-sensitive. Exporting was once broken because `/Dashboard...` was not matched. If a Reveal feature works in the built app but not in `npm run dev`, check this pattern first.
+In development, the browser talks to the Vite server, and Vite sends Reveal requests to port 3000. The proxy pattern in `client/vite.config.ts` must match every Reveal endpoint, and it is case-sensitive. Exporting was once broken because `/Dashboard...` was not matched, and exporting as an image or a PDF because `/tools/...` was not matched. If a Reveal feature works in the built app but not in `npm run dev`, check this pattern first.
 
 In production, there is no Vite. Express serves the built client from `public` and handles the Reveal requests on the same port.
 
