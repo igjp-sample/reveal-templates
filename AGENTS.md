@@ -53,6 +53,8 @@ The server uses paths relative to the current directory (`public`, `data`, `dash
 
 ### Dependency versions
 
+To update the Reveal SDK or any other package, follow the steps in `.claude/skills/update-dependencies/SKILL.md`. They also cover how to verify the result.
+
 The Reveal SDK version is written in three files. Update them together, and then update `package-lock.json`.
 
 - `client/package.json` (`reveal-sdk`)
