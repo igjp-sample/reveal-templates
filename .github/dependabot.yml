@@ -1,0 +1,18 @@
+# These pull requests are only a notice. Do not merge them as they are,
+# because Dependabot does not update server/package.deploy.json.
+# Use the update-dependencies skill instead.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/nodejs/vanilla"
+    schedule:
+      interval: "monthly"
+    groups:
+      reveal-sdk:
+        patterns:
+          - "reveal-sdk*"
+      other-packages:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "reveal-sdk*"
