@@ -8,14 +8,14 @@
     "copy": "copyfiles \"dashboards/**/*\" \"data/**/*\" \"public/**/*\" \"web.config\" ../dist"
   },
   "dependencies": {
-    "express": "~5.2.1",
+    "express": "~5.3.0",
     "reveal-sdk-node": "2.3.2"
   },
   "devDependencies": {
     "@types/express": "~5.0.6",
-    "@types/node": "~26.0.0",
+    "@types/node": "~26.6.12",
     "copyfiles": "~2.4.1",
-    "tsx": "~4.22.4",
-    "typescript": "~6.0.3"
+    "tsx": "~4.23.16",
+    "typescript": "~7.1.2"
   }
 }

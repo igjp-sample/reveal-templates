@@ -19,6 +19,6 @@
     "rebuild:native": "npm rebuild reveal-sdk-node --ignore-scripts=false --foreground-scripts"
   },
   "devDependencies": {
-    "concurrently": "^10.0.3"
+    "concurrently": "^10.1.0"
   }
 }
