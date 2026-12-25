@@ -1,5 +1,6 @@
 2026-12-25
 - Reveal 2.3.2 - Node.js Server + Vanilla JS Client released
+- Reveal 2.3.2 - ASP.NET Core Server + Vanilla JS Client released
 
 2026-03-06
 - Revela 1.8.4 - Node.js Srever + Vanilla JS Client released

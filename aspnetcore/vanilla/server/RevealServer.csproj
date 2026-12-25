@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ClientRoot>..\client\</ClientRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Reveal.Sdk.AspNetCore" Version="2.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Dashboards\**;Data\**" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Install the npm packages when they are missing or older than package-lock.json. -->
+  <Target Name="InstallClientPackages" BeforeTargets="BeforeBuild" Inputs="$(ClientRoot)package.json;$(ClientRoot)package-lock.json" Outputs="$(ClientRoot)node_modules\.package-lock.json">
+    <Exec Command="npm install" WorkingDirectory="$(ClientRoot)" />
+    <Touch Files="$(ClientRoot)node_modules\.package-lock.json" />
+  </Target>
+
+  <!-- Bundle the client, and publish it as the static files of this server. -->
+  <Target Name="PublishClient" BeforeTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="InstallClientPackages">
+    <Exec Command="npm run build" WorkingDirectory="$(ClientRoot)" />
+    <ItemGroup>
+      <_ClientFile Include="$(ClientRoot)dist\**" />
+      <ResolvedFileToPublish Include="@(_ClientFile)" RelativePath="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

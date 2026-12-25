@@ -10,7 +10,10 @@ This repository holds starter templates for Reveal BI applications. Users copy o
 - Everything inside a template folder ends up in the user's project. Keep files for maintainers (such as this one) at the repository root.
 - When you add a template, add its `degit` command to the table in `README.md`.
 
-`nodejs/vanilla` (Node.js server and vanilla TypeScript client) is the only template now. The rest of this file is about it.
+There are two templates. Both have the same vanilla TypeScript client.
+
+- `nodejs/vanilla` has a Node.js server. The sections from "Commands" to "Deployment" are about it.
+- `aspnetcore/vanilla` has an ASP.NET Core server. See "The ASP.NET Core template" at the end of this file.
 
 ## Commands
 
@@ -69,3 +72,21 @@ The target is Azure App Service with iisnode. `web.config` sends all requests to
 
 - The server reads `REVEAL_LICENSE_KEY` (the Reveal license) and `PORT` (default 3000) from environment variables.
 - Azure App Service needs the Basic (B1) tier or higher, because the Reveal engine needs a 64-bit environment.
+
+## The ASP.NET Core template
+
+`aspnetcore/vanilla` has a `client` folder (npm and Vite) and a `server` folder (`RevealServer.csproj`). Run these in `server`. There are no tests.
+
+```bash
+dotnet watch     # Vite client (port 5251) and ASP.NET Core server (port 5250) together
+dotnet run       # the same, without the restart when the server code changes
+dotnet publish   # type check and bundle the client, and publish everything to bin/Release/net11.0/publish
+```
+
+- **npm packages.** The `InstallClientPackages` target in the csproj runs `npm install` before a build, when `package.json` or `package-lock.json` is newer than `node_modules`.
+- **Development.** `ViteDevServer.cs` starts Vite as a child process and stops it with the server. Only Vite opens the browser, so `launchBrowser` in `launchSettings.json` must stay `false`. The browser talks to Vite, and Vite sends Reveal requests to port 5250. The pattern in `client/vite.config.ts` must match every Reveal endpoint, including `/tools`, which the image and PDF export uses.
+- **Production.** The `PublishClient` target puts the client in `wwwroot`, and the server serves it as static files. The app must start from the publish folder.
+- **Do not replace `ViteDevServer.cs` with `Microsoft.AspNetCore.SpaProxy`.** It is turned on by the `ASPNETCORE_HOSTINGSTARTUPASSEMBLIES` environment variable, and `dotnet watch` in the .NET 11 SDK (checked with 11.0.101) overwrites that variable. Vite then never starts.
+- **Folders.** The Reveal SDK loads dashboards from `server/Dashboards`. A `local:/` URI in the client points to `server/Data`.
+- **Versions.** The Reveal SDK version is in `client/package.json` (`reveal-sdk`) and `server/RevealServer.csproj` (`Reveal.Sdk.AspNetCore`). Update them together, and then update `client/package-lock.json`.
+- **License.** The server reads `REVEAL_LICENSE_KEY`. Without it, the SDK reads `.revealbi-sdk/license.key` in the home folder.
