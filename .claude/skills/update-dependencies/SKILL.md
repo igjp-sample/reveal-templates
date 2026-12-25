@@ -72,6 +72,20 @@ A successful build is not enough, because `npm run build` does not start the app
    - Remove both lines, and check with `git status` that the two files are unchanged.
 7. **Clean up.** Stop the processes that you started, and delete the files that the browser tool left in the repository (such as `.playwright-mcp`).
 
+## Tag
+
+Create and push a tag only when the user asks for it.
+
+- The name is `<template path>/<Reveal SDK version>`, for example `nodejs/vanilla/2.3.2`. There is no `v` prefix. Run `git tag` to see the existing ones.
+- Put it on the last commit of the update, after both stages are done and verified.
+- If the tag already exists (for example, only the other packages were updated), do not move it. Ask the user what to do.
+- Push the branch and the tag together.
+
+  ```bash
+  git tag nodejs/vanilla/2.3.2
+  git push --atomic origin main refs/tags/nodejs/vanilla/2.3.2
+  ```
+
 ## Report
 
 Tell the user these things.
